@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Room Echo Prototype – Tests</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        background: #020617;
+        color: #e5e7eb;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .card {
+        background: #020617;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        padding: 16px 18px;
+        max-width: 640px;
+        width: 100%;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 1.1rem;
+        letter-spacing: -0.02em;
+      }
+      button {
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: none;
+        background: #38bdf8;
+        color: #020617;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      #testResults {
+        margin-top: 10px;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Decay estimator tests</h1>
+      <p style="margin: 0 0 8px">
+        Basic unit tests for the clap-based RT60 estimator run entirely in the
+        browser.
+      </p>
+      <button id="runTests">Run tests</button>
+      <div id="testResults"></div>
+    </div>
+    <script type="module">
+      import { runAllDecayEstimatorTests } from "./tests/decayEstimator.test.js";
+      document.getElementById("runTests").addEventListener("click", () => {
+        runAllDecayEstimatorTests();
+      });
+    </script>
+  </body>
+</html>
+
+

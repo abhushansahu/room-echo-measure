@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Room Echo Measure</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #050816;
+        --bg-soft: #0f172a;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+        --text: #e5e7eb;
+        --text-muted: #9ca3af;
+        --danger: #fb7185;
+        --success: #4ade80;
+        --border-subtle: rgba(148, 163, 184, 0.25);
+        --radius-lg: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+          sans-serif;
+        background: radial-gradient(circle at top, #1e293b 0, #020617 55%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+      }
+
+      .shell {
+        flex: 1;
+        max-width: 720px;
+        margin: 16px;
+        display: flex;
+      }
+
+      .card {
+        background: rgba(15, 23, 42, 0.9);
+        border-radius: 24px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow: 0 24px 80px rgba(15, 23, 42, 0.9);
+        padding: 18px 18px 20px;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        backdrop-filter: blur(18px);
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .title-block {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      h1 {
+        font-size: 1.25rem;
+        letter-spacing: -0.03em;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .badge {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.11em;
+        padding: 3px 7px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        color: var(--text-muted);
+      }
+
+      .subtitle {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .pill-row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .pill {
+        font-size: 0.7rem;
+        padding: 4px 7px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .pill-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #22c55e;
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr);
+        gap: 12px;
+      }
+
+      @media (min-width: 720px) {
+        main {
+          grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr);
+        }
+      }
+
+      .panel {
+        background: radial-gradient(
+          circle at top left,
+          rgba(56, 189, 248, 0.12),
+          rgba(15, 23, 42, 0.85)
+        );
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        padding: 12px 12px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .panel-title {
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--text-muted);
+      }
+
+      .panel-tag {
+        font-size: 0.7rem;
+        padding: 2px 6px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        color: var(--text-muted);
+      }
+
+      .instructions {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        line-height: 1.4;
+      }
+
+      .primary-action {
+        margin-top: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .button {
+        border-radius: 999px;
+        border: none;
+        padding: 12px 14px;
+        font-size: 0.98rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        color: #0b1120;
+        background: linear-gradient(135deg, #38bdf8, #a855f7);
+        box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35);
+        transition: transform 0.1s ease, box-shadow 0.1s ease,
+          filter 0.1s ease;
+      }
+
+      .button:active {
+        transform: translateY(1px) scale(0.99);
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.75);
+        filter: brightness(0.96);
+      }
+
+      .button[disabled] {
+        opacity: 0.6;
+        cursor: default;
+        box-shadow: none;
+      }
+
+      .button-secondary {
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid var(--border-subtle);
+        box-shadow: none;
+        padding: 7px 10px;
+        font-size: 0.78rem;
+      }
+
+      .button-secondary:active {
+        transform: translateY(0);
+        filter: brightness(1.05);
+      }
+
+      .hint-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .hint-text {
+        font-size: 0.74rem;
+        color: var(--text-muted);
+      }
+
+      .hint-meter {
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        overflow: hidden;
+        flex: 1;
+        position: relative;
+      }
+
+      .hint-meter-fill {
+        position: absolute;
+        inset: 0;
+        width: 0%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #4ade80, #22c55e, #facc15);
+        transition: width 0.08s linear;
+      }
+
+      canvas {
+        width: 100%;
+        height: 160px;
+        border-radius: 12px;
+        background: radial-gradient(
+            circle at top,
+            rgba(56, 189, 248, 0.08),
+            transparent 45%
+          ),
+          radial-gradient(
+            circle at bottom,
+            rgba(248, 113, 113, 0.08),
+            transparent 40%
+          ),
+          #020617;
+      }
+
+      .metric-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .metric-main {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+
+      .metric-main-value {
+        font-size: 1.6rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .metric-main-unit {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .metric-label {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .liveliness {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 4px;
+      }
+
+      .liveliness-bar {
+        position: relative;
+        height: 12px;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          #22c55e,
+          #a3e635,
+          #facc15,
+          #fb923c,
+          #f97316
+        );
+        overflow: hidden;
+      }
+
+      .liveliness-indicator {
+        position: absolute;
+        top: -2px;
+        width: 2px;
+        height: 16px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.85);
+        transform: translateX(-50%);
+      }
+
+      .liveliness-label-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+      }
+
+      .status {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        min-height: 1.2em;
+      }
+
+      .status.error {
+        color: var(--danger);
+      }
+
+      .status.success {
+        color: var(--success);
+      }
+
+      .status.warn {
+        color: #facc15;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 4px;
+      }
+
+      .chip {
+        font-size: 0.7rem;
+        padding: 2px 6px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        color: var(--text-muted);
+      }
+
+      footer {
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="card">
+        <header>
+          <div class="title-block">
+            <h1>
+              Room Echo Snapshot
+              <span class="badge">Mobile prototype</span>
+            </h1>
+            <div class="subtitle">
+              Say a bright “Hello” and we estimate how long your room keeps ringing.
+            </div>
+          </div>
+          <div class="pill-row">
+            <div class="pill">
+              <span class="pill-dot"></span>
+              Mic only
+            </div>
+            <div class="pill">RT60 estimate</div>
+          </div>
+        </header>
+
+        <main>
+          <section class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Measure</div>
+              <div class="panel-tag">Step 1 – Capture</div>
+            </div>
+            <div class="instructions" id="instructions">
+              1. Hold your phone at head height.<br />
+              2. Tap “Tap, then say Hello”.<br />
+              3. When the button is active, say a single “Hello” and then stay quiet.
+            </div>
+            <div class="primary-action">
+              <button class="button" id="measureButton">
+                <span id="measureButtonLabel">Tap, then say Hello</span>
+              </button>
+              <div class="hint-row">
+                <div class="hint-text" id="levelHint">Waiting for microphone…</div>
+                <div class="hint-meter">
+                  <div class="hint-meter-fill" id="levelMeter"></div>
+                </div>
+              </div>
+              <div class="status" id="statusText"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Room response</div>
+              <div class="panel-tag">Step 2 – Interpret</div>
+            </div>
+            <canvas id="decayCanvas"></canvas>
+            <div class="metric-summary">
+              <div class="metric-main">
+                <span class="metric-main-value" id="rt60Value">–.–</span>
+                <span class="metric-main-unit">seconds RT60</span>
+              </div>
+              <div class="metric-label" id="rt60Descriptor">
+                Run a measurement to see how “live” this room is.
+              </div>
+              <div class="liveliness">
+                <div class="liveliness-bar">
+                  <div
+                    class="liveliness-indicator"
+                    id="livelinessIndicator"
+                    style="left: 0%"
+                  ></div>
+                </div>
+                <div class="liveliness-label-row">
+                  <span>Dry</span>
+                  <span>Balanced</span>
+                  <span>Live</span>
+                  <span>Echoey</span>
+                </div>
+              </div>
+              <div class="chips" id="qualityChips"></div>
+            </div>
+            <div style="margin-top: 6px; display: flex; justify-content: flex-end">
+              <button class="button button-secondary" id="repeatButton">
+                Measure again
+              </button>
+            </div>
+          </section>
+        </main>
+
+        <footer>
+          <span>Uses a simplified RT60 decay fit from a single clap.</span>
+          <span>For educational use only – not a calibrated lab tool.</span>
+        </footer>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
+
+
